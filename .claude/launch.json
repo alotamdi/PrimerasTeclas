@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "primeras-teclas", "runtimeExecutable": "node", "runtimeArgs": ["server.mjs", "5173"], "port": 5173 }
+  ]
+}

@@ -1,0 +1,27 @@
+feature,area,priority,original,clone,notes
+Detectar las notas que toca el usuario en un piano real,entrada,must,yes,partial,"por MIDI; probado con un dispositivo simulado, falta comprobarlo con un piano real"
+Conexión MIDI con el piano,entrada,must,yes,partial,"Web MIDI; flujo de permiso, conexión y desconexión probado con dispositivo simulado"
+Reconocimiento por micrófono,entrada,could,yes,skip,fuera de alcance: entrada por MIDI
+Teclado en pantalla como alternativa,entrada,should,yes,yes,también teclado del ordenador
+Curso guiado desde cero por unidades,curso,must,yes,yes,"9 unidades, 27 lecciones"
+Lecciones con explicación y ejercicios,curso,must,yes,yes,
+Desbloqueo progresivo de lecciones,curso,must,yes,yes,
+Enseñar a leer partitura,curso,must,yes,yes,unidad 3 y ejercicios sin nombres
+Tocar con las dos manos,curso,must,yes,yes,
+Ruta de acordes,curso,should,yes,partial,una unidad de acordes; sin ruta separada
+Vídeos de profesores,curso,could,yes,skip,contenido propio del original
+Biblioteca de canciones por nivel,canciones,must,yes,yes,17 obras de dominio público en 3 niveles
+Catálogo de éxitos con licencia,canciones,could,yes,skip,contenido con licencia: se usan obras de dominio público
+Partitura que avanza mientras tocas,práctica,must,yes,yes,
+Evaluación en tiempo real de aciertos,práctica,must,yes,yes,
+Modo que espera a la nota correcta,práctica,must,yes,yes,
+Ajustar el tempo de una canción,práctica,should,yes,yes,50 % a 120 %
+Escuchar la canción antes de tocar,práctica,should,yes,yes,
+Resultado con puntuación al terminar,práctica,must,yes,yes,
+Guardar el progreso,progreso,must,yes,yes,en el dispositivo
+Entrenamientos cortos personalizados,progreso,could,yes,no,
+Cuentas y perfiles familiares,cuenta,could,yes,skip,fuera de alcance: uso propio
+Suscripción de pago,cuenta,could,yes,skip,fuera de alcance: uso propio
+Practicar cada mano por separado,práctica,should,no,yes,la app acompaña con la otra
+Nombres de nota Do Re Mi o C D E,ajustes,should,no,yes,añadido propio
+Funciona sin conexión,instalación,should,no,partial,service worker escrito; solo se activa con HTTPS y no está probado

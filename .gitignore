@@ -1,0 +1,11 @@
+# Se regeneran al compilar
+android/build/
+dist/
+/PrimerasTeclas.apk
+*.idsig
+
+# La clave de firma no se sube: guárdala aparte, sin ella no se pueden publicar actualizaciones
+android/firma.keystore
+
+.claude/settings.local.json
+node_modules/
