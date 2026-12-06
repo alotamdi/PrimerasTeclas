@@ -46,3 +46,9 @@ Comprueban que cada canción y ejercicio llena compases enteros y que el motor p
 - Probar con un piano real, en ordenador y en Android.
 - Publicar con HTTPS y comprobar la instalación y el uso sin conexión.
 - Nombre definitivo y comprobación de marca.
+
+## Versiones
+
+- El código está en git; cada actualización es un commit con su etiqueta (`v1.2`, `v1.3`…).
+- Para publicar una versión nueva: sube `VERSION_CODE` y `VERSION_NAME` en `android/version.properties`, ejecuta `bash android/compilar.sh` y haz commit. El APK queda copiado en `versiones/PrimerasTeclas-<versión>.apk`.
+- `android/firma.keystore` no se sube a git. Guarda una copia aparte: sin esa clave las actualizaciones no se instalan encima de la app ya instalada.
