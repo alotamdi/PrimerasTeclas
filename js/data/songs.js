@@ -101,7 +101,7 @@ export const SONGS = [
       + 'C4:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 F4:0.5 E4:0.5 D4:0.5 '
       + 'C4:2 D4:0.5 F4:0.5 E4:0.5 D4:0.5 G4 G4 G4:0.5 A4:0.5 E4:0.5 F4:0.5 D4 D4 D4:0.5 F4:0.5 E4:0.5 D4:0.5 '
       + 'C4:0.5 G4:0.5 D4:0.5 E4:0.5 C4:2',
-    lh: 'C3:4 C3:4 G3:4 C3:2 G3:2 C3:4 C3:4 G3:4 G3:2 C3:2',
+    lh: 'C3:4 G3:4 G3:4 C3:2 G3:2 C3:4 G3:4 G3:4 G3:2 C3:2',
   },
   {
     id: 'marinero', level: 2, title: 'El marinero borracho', composer: 'Tradicional', bpm: 112, time: [4, 4],

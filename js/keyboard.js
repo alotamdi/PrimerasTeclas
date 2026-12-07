@@ -56,9 +56,15 @@ export function createKeyboard(root, { lo = 60, hi = 83, onDown = () => {}, onUp
 
   return {
     lo, hi,
-    setTargets(notes) {
-      for (const el of keys.values()) el.classList.remove('target-rh', 'target-lh');
-      for (const n of notes) keys.get(n.midi)?.classList.add(`target-${n.hand}`);
+    // Ilumina las teclas que tocan ahora y, si se pide, el dedo de cada una.
+    setTargets(notes, showFingers = false) {
+      for (const el of keys.values()) { el.classList.remove('target-rh', 'target-lh'); delete el.dataset.finger; }
+      for (const n of notes) {
+        const el = keys.get(n.midi);
+        if (!el) continue;
+        el.classList.add(`target-${n.hand}`);
+        if (showFingers && n.finger) el.dataset.finger = n.finger;
+      }
     },
     press(m, on) { keys.get(m)?.classList.toggle('down', on); },
     wrong(m) {

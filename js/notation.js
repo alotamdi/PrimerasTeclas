@@ -1,5 +1,6 @@
 // Notación compacta -> eventos con tiempo.
 // "C4:1 D4:0.5 E4+G4:2 r:1"  (nota o acorde, dos puntos, duración en negras)
+import { autoFingers, parseFingers } from './fingering.js';
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -40,12 +41,18 @@ export function buildPiece(src) {
     const { events, total } = parseTrack(src[hand]);
     piece.hands.push(hand);
     piece.total = Math.max(piece.total, total);
+    const written = src.fingers?.[hand] ? parseFingers(src.fingers[hand]) : null;
+    const mine = [];
+    let k = 0;
     for (const ev of events) {
-      if (!ev.notes.length) piece.rests.push({ t: ev.t, d: ev.d, hand });
-      for (const n of ev.notes) {
-        piece.notes.push({ id: piece.notes.length, t: ev.t, d: ev.d, hand, ...n });
-      }
+      if (!ev.notes.length) { piece.rests.push({ t: ev.t, d: ev.d, hand }); continue; }
+      const group = written?.[k++];
+      ev.notes.forEach((n, i) => {
+        const note = { id: 0, t: ev.t, d: ev.d, hand, ...n, finger: group?.[i] ?? null };
+        piece.notes.push(note); mine.push(note);
+      });
     }
+    if (!written) autoFingers(mine, hand);
   }
   piece.notes.sort((a, b) => a.t - b.t || a.midi - b.midi);
   piece.notes.forEach((n, i) => { n.id = i; });
@@ -58,6 +65,31 @@ export function buildPiece(src) {
   }
   return piece;
 }
+
+// Pieza nueva con solo los compases indicados (empezando en 0), uno detrás de otro.
+// Sirve para repasar los compases fallados y para sacar fragmentos.
+export function sliceBars(piece, bars) {
+  const bar = piece.beatsPerBar;
+  const picked = [...new Set(bars)].sort((a, b) => a - b);
+  const out = { bpm: piece.bpm, time: piece.time, beatsPerBar: bar, notes: [], rests: [], bg: [], hands: [], total: picked.length * bar };
+  picked.forEach((b, i) => {
+    const from = b * bar, to = from + bar;
+    const take = (list, target) => {
+      for (const x of list) {
+        if (x.t < from - 1e-6 || x.t >= to - 1e-6) continue;
+        target.push({ ...x, t: Math.round((x.t - from + i * bar) * 1000) / 1000, d: Math.min(x.d, to - x.t) });
+      }
+    };
+    take(piece.notes, out.notes); take(piece.rests, out.rests); take(piece.bg || [], out.bg);
+  });
+  out.notes.forEach((n, i) => { n.id = i; });
+  out.bg.forEach((n, i) => { n.id = `bg${i}`; });
+  out.hands = piece.hands.filter((h) => out.notes.some((n) => n.hand === h));
+  out.rests = out.rests.filter((r) => out.hands.includes(r.hand));
+  return out;
+}
+
+export const barCount = (piece) => Math.round(piece.total / piece.beatsPerBar);
 
 // Agrupa las notas de las manos activas por instante.
 export function momentsOf(piece, hands) {

@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.MimeTypeMap;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -20,6 +21,8 @@ import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -33,10 +36,12 @@ public class MainActivity extends Activity {
     static final String START = "https://" + HOST + "/index.html";
 
     private static final int PICK_FILE = 1;
+    private static final int SAVE_FILE = 2;
 
     private WebView web;
     private MidiBridge midi;
     private ValueCallback<Uri[]> fileCallback;
+    private String pendingSave;   // texto de la copia de seguridad mientras se elige dónde guardarla
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -58,6 +63,7 @@ public class MainActivity extends Activity {
 
         midi = new MidiBridge(this, web);
         web.addJavascriptInterface(midi, "NativeMidi");
+        web.addJavascriptInterface(new Files(), "NativeFiles");
 
         setContentView(web);
         if (state == null) web.loadUrl(START); else web.restoreState(state);
@@ -91,7 +97,7 @@ public class MainActivity extends Activity {
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("*/*");   // muchos gestores no reconocen el tipo audio/midi
             try {
-                startActivityForResult(Intent.createChooser(intent, "Elegir archivo MIDI"), PICK_FILE);
+                startActivityForResult(Intent.createChooser(intent, "Elegir archivo"), PICK_FILE);
             } catch (ActivityNotFoundException e) {
                 fileCallback = null;
                 callback.onReceiveValue(null);
@@ -100,9 +106,52 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Guarda un archivo de texto donde elija la persona (copia de seguridad del progreso). */
+    private final class Files {
+        @JavascriptInterface
+        public void save(final String name, final String content) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    pendingSave = content;
+                    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("application/json");
+                    intent.putExtra(Intent.EXTRA_TITLE, name);
+                    try {
+                        startActivityForResult(intent, SAVE_FILE);
+                    } catch (ActivityNotFoundException e) {
+                        pendingSave = null;
+                        notifySaved(false);
+                    }
+                }
+            });
+        }
+    }
+
+    private void notifySaved(boolean ok) {
+        web.evaluateJavascript("window.__nativeFileSaved && window.__nativeFileSaved(" + ok + ")", null);
+    }
+
+    private boolean writePending(Uri uri) {
+        if (uri == null || pendingSave == null) return false;
+        try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+            if (out == null) return false;
+            out.write(pendingSave.getBytes(StandardCharsets.UTF_8));
+            return true;
+        } catch (IOException | SecurityException e) {
+            return false;
+        }
+    }
+
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == SAVE_FILE) {
+            boolean ok = result == RESULT_OK && data != null && writePending(data.getData());
+            pendingSave = null;
+            notifySaved(ok);
+            return;
+        }
         if (request != PICK_FILE || fileCallback == null) return;
         Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
         fileCallback.onReceiveValue(uri != null ? new Uri[] { uri } : null);

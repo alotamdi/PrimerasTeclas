@@ -216,3 +216,58 @@ button { font: inherit; color: inherit; }
   .tabs .tab { padding: 0 2px; font-size: 13px; letter-spacing: -0.01em; flex: 1 1 auto; }
 }
 .nav a { min-width: 0; }
+
+/* Fluidez: cada pantalla entra con un fundido corto y los toques responden sin retardo */
+html { touch-action: manipulation; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+#app.enter > main, #app.enter > .play-page > :not(.play-head) { animation: enter 200ms var(--ease) both; }
+.step-enter > .info, .step-enter > .step-title, .step-enter > [data-host] { animation: enter 200ms var(--ease) both; }
+.row, .btn, .tab, .nav a { -webkit-user-select: none; user-select: none; }
+.row:active { background: rgba(255,255,255,.1); }
+
+/* Constancia y portada */
+.stats-card { display: flex; align-items: center; gap: 18px; padding: 16px; }
+.streak { flex: none; width: 92px; display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.15; }
+.streak b { font-size: 38px; line-height: 42px; font-weight: 800; color: var(--star); text-shadow: 0 0 14px rgba(255,201,60,.4); font-variant-numeric: tabular-nums; }
+.streak span { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+.goal { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.goal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.week { display: flex; justify-content: space-between; }
+.day { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--text-muted); width: 24px; }
+.day i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.16); }
+.day.on i { background: var(--star); }
+.day.today { color: var(--text); }
+.day.today i { outline: 2px solid var(--text); outline-offset: 2px; }
+.hero { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.hero-main { flex: 1 1 260px; display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: var(--r-lg); text-decoration: none;
+  background: linear-gradient(135deg, var(--stage), var(--stage-2)); box-shadow: var(--shadow-card); border: 1px solid rgba(255,255,255,.18); }
+.hero-main:active { transform: scale(.985); }
+.hero-main h2 { overflow-wrap: anywhere; }
+.hero-play { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 3px 0 var(--accent-deep); }
+.hero-play svg { width: 22px; height: 22px; margin-left: 3px; }
+.hero .btn { flex: 1 1 200px; min-height: 52px; }
+
+/* Repaso de fallos */
+.review-bar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 12px; background: rgba(255,201,60,.18); color: #ffe9ad; font-weight: 700; font-size: 14px; }
+.review-bar .btn { min-height: 36px; color: #ffe9ad; text-decoration: underline; }
+
+/* Digitación sobre la tecla que toca */
+.key[data-finger]::after { content: attr(data-finger); position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%;
+  background: var(--ink); color: #fff; font-size: 14px; font-weight: 800; display: grid; place-items: center; pointer-events: none; }
+.key.black[data-finger]::after { bottom: 8px; background: #fff; color: var(--ink); }
+
+/* Lectura rápida */
+.game-stats { display: flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.game-stats b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.clock { min-width: 58px; text-align: center; padding: 4px 10px; border-radius: 999px; background: rgba(13,10,38,.35); font-size: 18px; font-variant-numeric: tabular-nums; }
+.clock.low { background: var(--note-miss); }
+.stage.reading canvas { max-height: 190px; max-width: 380px; margin: 0 auto; }
+
+.setting.wrap { flex-wrap: wrap; }
+.setting .seg button { padding: 0 11px; }
+@media (max-width: 480px) {
+  .nav a { font-size: 11px; }
+  .stats-card { gap: 12px; }
+  .streak { width: 76px; }
+}
+@media (max-height: 520px) { .review-bar { padding-block: 0; } .review-bar .btn { min-height: 28px; } }

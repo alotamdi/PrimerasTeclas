@@ -25,7 +25,7 @@ Para regenerarlo tras un cambio (Git Bash):
 bash android/compilar.sh
 ```
 
-Usa el JDK 17 de `~/.jdks` y el Android SDK de `%LOCALAPPDATA%\Android\Sdk`. Conserva `android/firma.keystore`: con la misma firma, una versión nueva se instala encima sin perder el progreso. Para publicar una actualización sube el número: `VERSION_CODE=2 bash android/compilar.sh`.
+Usa el JDK 17 de `~/.jdks` y el Android SDK de `%LOCALAPPDATA%\Android\Sdk`. Conserva `android/firma.keystore`: con la misma firma, una versión nueva se instala encima sin perder el progreso. El número de versión está en `android/version.properties`.
 
 ## Pruebas
 
@@ -33,18 +33,20 @@ Usa el JDK 17 de `~/.jdks` y el Android SDK de `%LOCALAPPDATA%\Android\Sdk`. Con
 node --test tests/
 ```
 
-Comprueban que cada canción y ejercicio llena compases enteros y que el motor puntúa bien en los tres modos.
+Comprueban que cada canción y ejercicio llena compases enteros, que el motor puntúa bien en los tres modos, y la racha, el repaso de fallos, la digitación y la lectura de archivos MIDI.
 
 ## Contenido
 
-- `js/data/lessons.js`: 9 unidades, 27 lecciones.
-- `js/data/songs.js`: 17 obras de dominio público en tres niveles, en arreglos propios.
+- `js/data/lessons.js`: dos rutas. Curso principal (11 unidades, 33 lecciones) y Acordes (3 unidades, 9 lecciones).
+- `js/data/songs.js`: 24 obras de dominio público en tres niveles, en arreglos propios.
+- `js/screens/`: una pantalla por archivo. `js/ui/`: lo común (práctica, recorrido de pasos, navegación).
+- `pruebas/escala.mid`: archivo MIDI pequeño para probar la importación en un dispositivo.
 - `replica/`: mapa de reconocimiento, arquitectura, tokens de diseño y matriz de paridad.
 
 ## Pendiente
 
-- Probar con un piano real, en ordenador y en Android.
-- Publicar con HTTPS y comprobar la instalación y el uso sin conexión.
+- Probar en la tablet el selector de archivos (importar MIDI, guardar y restaurar la copia de seguridad).
+- Escuchar las canciones y los ejercicios nuevos con un piano: están revisados sobre el papel, no de oído.
 - Nombre definitivo y comprobación de marca.
 
 ## Versiones

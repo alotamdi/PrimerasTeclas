@@ -1,16 +1,16 @@
 feature,area,priority,original,clone,notes
-Detectar las notas que toca el usuario en un piano real,entrada,must,yes,partial,"por MIDI; probado con un dispositivo simulado, falta comprobarlo con un piano real"
-Conexión MIDI con el piano,entrada,must,yes,partial,"Web MIDI; flujo de permiso, conexión y desconexión probado con dispositivo simulado"
+Detectar las notas que toca el usuario en un piano real,entrada,must,yes,partial,"por MIDI; confirmado con un piano real en una tablet Android"
+Conexión MIDI con el piano,entrada,must,yes,yes,"Web MIDI en navegador y MIDI nativo en el APK"
 Reconocimiento por micrófono,entrada,could,yes,skip,fuera de alcance: entrada por MIDI
 Teclado en pantalla como alternativa,entrada,should,yes,yes,también teclado del ordenador
-Curso guiado desde cero por unidades,curso,must,yes,yes,"9 unidades, 27 lecciones"
+Curso guiado desde cero por unidades,curso,must,yes,yes,"11 unidades y 33 lecciones, más la ruta de acordes"
 Lecciones con explicación y ejercicios,curso,must,yes,yes,
 Desbloqueo progresivo de lecciones,curso,must,yes,yes,
 Enseñar a leer partitura,curso,must,yes,yes,unidad 3 y ejercicios sin nombres
 Tocar con las dos manos,curso,must,yes,yes,
-Ruta de acordes,curso,should,yes,partial,una unidad de acordes; sin ruta separada
+Ruta de acordes,curso,should,yes,yes,"ruta separada: 3 unidades, 9 lecciones"
 Vídeos de profesores,curso,could,yes,skip,contenido propio del original
-Biblioteca de canciones por nivel,canciones,must,yes,yes,17 obras de dominio público en 3 niveles
+Biblioteca de canciones por nivel,canciones,must,yes,yes,24 obras de dominio público en 3 niveles e importación de archivos MIDI
 Catálogo de éxitos con licencia,canciones,could,yes,skip,contenido con licencia: se usan obras de dominio público
 Partitura que avanza mientras tocas,práctica,must,yes,yes,
 Evaluación en tiempo real de aciertos,práctica,must,yes,yes,
@@ -19,9 +19,15 @@ Ajustar el tempo de una canción,práctica,should,yes,yes,50 % a 120 %
 Escuchar la canción antes de tocar,práctica,should,yes,yes,
 Resultado con puntuación al terminar,práctica,must,yes,yes,
 Guardar el progreso,progreso,must,yes,yes,en el dispositivo
-Entrenamientos cortos personalizados,progreso,could,yes,no,
-Cuentas y perfiles familiares,cuenta,could,yes,skip,fuera de alcance: uso propio
+Entrenamientos cortos personalizados,progreso,could,yes,yes,"Práctica de hoy: repaso de lo aprendido y un fragmento de canción"
+Cuentas y perfiles familiares,cuenta,could,yes,yes,"perfiles locales con nombre y avatar; sin cuentas en línea"
 Suscripción de pago,cuenta,could,yes,skip,fuera de alcance: uso propio
 Practicar cada mano por separado,práctica,should,no,yes,la app acompaña con la otra
 Nombres de nota Do Re Mi o C D E,ajustes,should,no,yes,añadido propio
-Funciona sin conexión,instalación,should,no,partial,service worker escrito; solo se activa con HTTPS y no está probado
+Funciona sin conexión,instalación,should,no,yes,"APK con la app dentro; en web, service worker"
+Repaso de los compases fallados,práctica,should,no,yes,"repite solo esos compases, más despacio, hasta que salen"
+Racha y objetivo diario,progreso,should,yes,yes,"minutos por día, racha y semana"
+Digitación en partitura y teclado,práctica,should,yes,yes,"automática en posición de cinco dedos; escrita en las escalas"
+Juego de lectura de notas,curso,could,no,yes,"un minuto contra el reloj, cuatro niveles"
+Acompañamiento con ritmo,práctica,could,yes,partial,"batería sencilla y piano sintetizado; sin instrumentos reales"
+Copia de seguridad del progreso,progreso,could,no,yes,"exportar e importar un archivo"

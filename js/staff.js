@@ -101,13 +101,13 @@ function drawRest(ctx, x, top, sp, d) {
   if (dots && base < 2) { ctx.beginPath(); ctx.arc(x + 0.8 * sp, top + 1.5 * sp, 0.16 * sp, 0, Math.PI * 2); ctx.fill(); }
 }
 
-// view: { beat, states, currentIds, showNames, system, still }
+// view: { beat, states, currentIds, showNames, showFingers, system, still }
 export function drawStaff(canvas, piece, view = {}) {
   const { ctx, w, h } = fit(canvas);
   const c = colors();
   const groups = groupsOf(piece);
   const grand = piece.hands.length === 2;
-  const sp = Math.min(12, h / (grand ? 27 : 16));
+  const sp = Math.min(12, h / (grand ? 28.5 : 17));
   const tops = {};
   if (grand) { tops.rh = 5.5 * sp; tops.lh = 16.5 * sp; } else tops[piece.hands[0]] = 5.5 * sp;
   const gutter = 8.2 * sp;
@@ -228,6 +228,27 @@ export function drawStaff(canvas, piece, view = {}) {
       const y = grand && g.hand === 'rh'
         ? Math.min(tops.rh - 1.7 * sp, yOf('rh', hi) - 1.5 * sp)
         : Math.max(tops[g.hand] + 8.4 * sp, yOf(g.hand, lo) + 2.6 * sp);
+      ctx.fillText(text, x, y);
+    }
+
+    // Digitación: el número del dedo, por fuera de los nombres.
+    const fingers = view.showFingers ? g.notes.filter((n) => n.finger).map((n) => n.finger) : [];
+    if (fingers.length) {
+      const above = g.hand === 'rh';
+      const size = Math.max(9, 1.05 * sp);
+      const y = above
+        ? Math.min(tops.rh - 1.7 * sp, yOf('rh', hi) - 1.5 * sp) - (grand && view.showNames ? 1.7 * sp : 0)
+        : Math.max(tops[g.hand] + 8.4 * sp, yOf(g.hand, lo) + 2.6 * sp) + (view.showNames ? 1.7 * sp : 0);
+      const text = (above ? fingers : [...fingers].reverse()).join(' ');
+      ctx.font = `800 ${size}px system-ui, sans-serif`;
+      ctx.textBaseline = 'alphabetic';
+      const wText = Math.max(1.5 * sp, ctx.measureText(text).width + 0.8 * sp);
+      ctx.fillStyle = st ? color : c[g.hand];
+      ctx.globalAlpha = 0.14;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x - wText / 2, y - size * 0.95, wText, size * 1.3, size) : ctx.rect(x - wText / 2, y - size * 0.95, wText, size * 1.3);
+      ctx.fill();
+      ctx.globalAlpha = 1;
       ctx.fillText(text, x, y);
     }
   }

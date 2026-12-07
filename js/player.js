@@ -12,7 +12,7 @@ export class Session {
   // mode: 'wait' (espera la nota), 'tempo' (a tempo), 'listen' (escuchar)
   // hands: manos que toca la persona; las demás las acompaña la app.
   constructor(piece, { mode = 'wait', hands = piece.hands, tempoScale = 1, synth = null,
-    metronome = true, onFinish = () => {} } = {}) {
+    metronome = true, drums = false, onFinish = () => {} } = {}) {
     Object.assign(this, { piece, mode, synth, metronome, onFinish });
     this.hands = mode === 'listen' ? [] : hands.filter((h) => piece.hands.includes(h));
     this.bps = (piece.bpm * tempoScale) / 60;
@@ -22,6 +22,7 @@ export class Session {
     this.active = piece.notes.filter((n) => this.hands.includes(n.hand));
     this.backing = [...piece.notes.filter((n) => !this.hands.includes(n.hand)), ...(piece.bg || [])].sort((a, b) => a.t - b.t);
     this.moments = momentsOf(piece, this.hands);
+    this.drums = drums && this.backing.length > 0;   // batería suave cuando la app acompaña
     this.idx = 0;               // momento actual (modo esperar)
     this.got = new Set();
     this.flawed = false;
@@ -60,9 +61,12 @@ export class Session {
     this.beat += (dtMs / 1000) * this.bps;
     const [num, den] = this.piece.time;
     const pulse = Math.floor((this.beat + 1e-6) / (4 / den));
-    if (this.metronome && pulse > this.lastClick && this.beat < this.piece.total) {
+    if (pulse > this.lastClick && this.beat < this.piece.total) {
       this.lastClick = pulse;
-      this.synth?.click(((pulse % num) + num) % num === 0);
+      const pos = ((pulse % num) + num) % num;
+      // En la cuenta de entrada siempre suena el clic; después, la batería si hay acompañamiento.
+      if (this.drums && this.beat >= -1e-6 && this.synth?.drum) this.synth.drum(pos === 0 ? 'kick' : num === 4 && pos === 2 ? 'snare' : 'hat');
+      else if (this.metronome || this.drums) this.synth?.click(pos === 0);
     }
     while (this.backIdx < this.backing.length && this.backing[this.backIdx].t <= this.beat) {
       const n = this.backing[this.backIdx++];
@@ -112,6 +116,16 @@ export class Session {
     return 'hit';
   }
 
+  // Compases con fallos: notas perdidas a tempo, o acertadas tras equivocarse en modo esperar.
+  badBars() {
+    const bars = new Set();
+    for (const n of this.active) {
+      const s = this.state[n.id];
+      if (s === 'miss' || (this.mode === 'wait' && s === 'good')) bars.add(Math.floor(n.t / this.piece.beatsPerBar + 1e-6));
+    }
+    return [...bars].sort((a, b) => a - b);
+  }
+
   result() {
     const count = (s) => this.active.filter((n) => this.state[n.id] === s).length;
     const total = this.active.length || 1;
@@ -122,6 +136,7 @@ export class Session {
     return {
       mode: this.mode, score, stars: starsFor(score), total: this.active.length,
       perfect: count('hit'), good: count('good'), missed: count('miss'), wrong: this.wrong,
+      badBars: this.badBars(), bars: Math.round(this.piece.total / this.piece.beatsPerBar),
     };
   }
 
